@@ -1,0 +1,216 @@
+{
+  "info": {
+    "name": "DummyJSON QA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://dummyjson.com"
+    },
+    {
+      "key": "id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Listagem",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Contrato\",()=>{const j=pm.response.json(); pm.expect(j.products).to.be.an(\"array\"); pm.expect(j.total).to.be.a(\"number\"); pm.expect(j.products[0].id).to.be.a(\"number\"); pm.collectionVariables.set(\"id\",j.products[0].id);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consulta",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products/{{id}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Contrato\",()=>{const j=pm.response.json(); pm.expect(j.id).to.eql(Number(pm.collectionVariables.get(\"id\"))); pm.expect(j.title).to.be.a(\"string\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inexistente",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products/999999999",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404\",()=>pm.response.to.have.status(404));",
+              "pm.test(\"Contrato\",()=>{const j=pm.response.json(); pm.expect(j.message).to.be.a(\"string\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pagina\u00e7\u00e3o",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products?limit=5&skip=5",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Contrato\",()=>{const j=pm.response.json(); pm.expect(j.products.length).to.eql(5); pm.expect(j.skip).to.eql(5);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Busca",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products/search?q=phone",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Contrato\",()=>{const j=pm.response.json(); pm.expect(j.products).to.be.an(\"array\"); pm.expect(j.products.length).to.be.greaterThan(0);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ordena\u00e7\u00e3o",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products?sortBy=price&order=asc",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Contrato\",()=>{const j=pm.response.json(); const p=j.products.map(x=>x.price); pm.expect(p).to.eql([...p].sort((a,b)=>a-b));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cria\u00e7\u00e3o simulada",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/products/add",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Produto QA\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\",()=>pm.response.to.have.status(201));",
+              "pm.test(\"Contrato\",()=>{const j=pm.response.json(); pm.expect(j.title).to.eql(\"Produto QA\"); pm.expect(j.id).to.be.a(\"number\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Atualiza\u00e7\u00e3o simulada",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/products/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"QA atualizado\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Contrato\",()=>{const j=pm.response.json(); pm.expect(j.title).to.eql(\"QA atualizado\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exclus\u00e3o simulada",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/products/{{id}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Contrato\",()=>{const j=pm.response.json(); pm.expect(j.isDeleted).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
